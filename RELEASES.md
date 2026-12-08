@@ -2,6 +2,21 @@
 
 Newest first. Downloads are on the [Releases](https://github.com/mattpetosa/empower-smart-recovery-releases/releases) page.
 
+## v3.10.0.1-1.5.3 (2026-12-07)
+
+### Fixed
+- **Leftover archive files are caught before the restore starts, not after it fails.** For a disaster recovery, the archive folders and the Fast Recovery Area are now checked in full, including their sub-folders, for every archive destination Oracle lists whatever its status, and for any WATERSCDSARCHIVE folder found by name at the top of every fixed drive. Waters requires these folders to be empty before a disaster recovery, otherwise RMAN rolls the restore forward through the old archived logs, past the backup; the check now reports any left-over files first.
+- **A backup stored inside one of those folders is refused.** Moving or clearing the folder would have taken the backup with it, so the restore does not start; copy the backup somewhere else first.
+- **Every control file is checked before anything is changed.** For a disaster recovery, each control file Oracle lists must exist. For a data corruption recovery, the folder of each control file must exist. A missing one is reported up front instead of failing after the database has been shut down.
+- **The Waters services are restarted if the script ends with them stopped.** When Waters' restore script failed or was stopped after shutting the services down, they stayed stopped until someone started them by hand. They are now started again, and the result is logged.
+- **The real Oracle error is shown.** When the script could not shut down or start the database, the message used to say only "Cannot connect to database". It now shows the error Oracle reported in the script's own output.
+- **A warning when the Waters services are already stopped before a run,** so a run that starts in that state is not mistaken for a problem caused by the restore.
+- **Long folder paths are no longer cut off in the database queries** the app runs through SQL*Plus, which could hide the end of a path.
+
+### Changed
+- **Leftover files can be moved aside for you.** When leftover files are found in the archive folders or the Fast Recovery Area, you can choose to have them moved aside instead of clearing them by hand. Nothing happens until you have confirmed the restore, and then the files are moved immediately before the script starts, after checking the folders again, and they are checked once more afterwards. They are moved, never deleted, into `<drive>:\ESR-moved-aside\<date-time>` at the root of the same drive, keeping their folder structure, and each move is logged. If a move fails, the files moved in that attempt are put back and the restore does not start; the result says where any already-moved files are. A file the database is using (control, redo, data, temp or server parameter file) is never moved.
+- **Data Corruption Recovery's archive handling is unchanged.** It needs those archive logs, so it never checks, asks about or moves them.
+
 ## v3.10.0.1-1.5.2 (2026-11-26)
 
 ### Fixed
